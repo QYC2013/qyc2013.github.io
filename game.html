@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="https://www.baidu.com/favicon.ico" />
+  <title>游戏中心 - 钱奕诚的个人主页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-grad: linear-gradient(120deg, #ffeef8, #e0f3ff, #f3e8ff, #fff4d6, #e4fff2);
+      --glow1: #ffd6f0;
+      --glow2: #cbe9ff;
+      --glow-opacity: 0.55;
+      --star-opacity: 0;
+      --text-main: #2b3a67;
+      --text-sub: #7a8599;
+      --accent: #9d5fd4;
+      --card-bg: rgba(255, 255, 255, 0.45);
+      --card-border: rgba(255, 255, 255, 0.55);
+      --card-shadow: 0 8px 32px rgba(43, 58, 103, 0.10);
+      --card-hover-shadow: 0 14px 40px rgba(43, 58, 103, 0.18);
+      --icon-bg: rgba(255, 255, 255, 0.5);
+      --link-online: #0f9d6e;
+      --link-online-bg: rgba(15, 157, 110, 0.12);
+      --link-download: #b88ae0;
+      --link-download-bg: rgba(184, 138, 224, 0.15);
+      --back-bg: rgba(255, 255, 255, 0.45);
+    }
+
+    body.dark {
+      --bg-grad: linear-gradient(120deg, #0d1321, #1a1f3a, #10182b, #1c1633, #0d1321);
+      --glow1: #3a5bff;
+      --glow2: #8a4dff;
+      --glow-opacity: 0.25;
+      --star-opacity: 0.8;
+      --text-main: #e8ecff;
+      --text-sub: #7d8ab0;
+      --accent: #c9a8ee;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      --card-hover-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+      --icon-bg: rgba(255, 255, 255, 0.10);
+      --link-online: #5fe0a8;
+      --link-online-bg: rgba(95, 224, 168, 0.14);
+      --link-download: #c9a8ee;
+      --link-download-bg: rgba(201, 168, 238, 0.16);
+      --back-bg: rgba(255, 255, 255, 0.12);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "楷体", "华文琥珀", "Microsoft YaHei", sans-serif;
+      background: var(--bg-grad);
+      background-size: 400% 400%;
+      animation: bgMove 20s ease infinite;
+      position: relative;
+      padding: 70px 24px 60px;
+    }
+
+    @keyframes bgMove {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: var(--glow-opacity);
+      z-index: 0;
+      transition: opacity .5s;
+      pointer-events: none;
+    }
+    body::before {
+      width: 420px; height: 420px;
+      background: var(--glow1);
+      top: 8%; left: 6%;
+      animation: float1 14s ease-in-out infinite;
+    }
+    body::after {
+      width: 360px; height: 360px;
+      background: var(--glow2);
+      bottom: 8%; right: 8%;
+      animation: float2 16s ease-in-out infinite;
+    }
+    @keyframes float1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(40px, -30px) scale(1.08); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(-30px, 40px) scale(1.06); }
+    }
+
+    .star {
+      position: fixed;
+      background: #fff;
+      border-radius: 50%;
+      opacity: var(--star-opacity);
+      animation: twinkle 4s ease-in-out infinite;
+      z-index: 0;
+      transition: opacity .5s;
+      pointer-events: none;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: calc(var(--star-opacity) * .2); transform: scale(1); }
+      50%      { opacity: var(--star-opacity); transform: scale(1.4); }
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      z-index: 2;
+      width: 48px; height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: var(--back-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .theme-btn:hover { transform: scale(1.15); }
+
+    .back-link {
+      position: fixed;
+      top: 32px;
+      right: 34px;
+      z-index: 2;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--back-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+    .back-link:hover { transform: scale(1.06); }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 52px;
+      font-weight: 300;
+      letter-spacing: 10px;
+      color: var(--text-main);
+      text-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 22px rgba(180,210,255,.5);
+      margin-bottom: 12px;
+    }
+
+    .page-sub {
+      text-align: center;
+      font-size: 18px;
+      letter-spacing: 4px;
+      color: var(--text-sub);
+      margin-bottom: 44px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 26px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 26px 24px 22px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--card-hover-shadow);
+    }
+
+    .card-icon {
+      width: 58px; height: 58px;
+      border-radius: 16px;
+      background: var(--icon-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin-bottom: 16px;
+    }
+
+    .card-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+      min-height: 44px;
+    }
+
+    .card-links {
+      display: flex;
+      gap: 12px;
+    }
+
+    .card-links a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 15px;
+      padding: 9px 0;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+
+    .link-online {
+      color: var(--link-online);
+      background: var(--link-online-bg);
+      font-weight: bold;
+    }
+    .link-online:hover { transform: scale(1.05); }
+
+    .link-download {
+      color: var(--link-download);
+      background: var(--link-download-bg);
+    }
+    .link-download:hover { transform: scale(1.05); }
+
+    .dl-size {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      margin-top: 2px;
+      opacity: .85;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 64px 14px 40px; }
+      .page-title { font-size: 34px; letter-spacing: 6px; }
+      .page-sub { font-size: 14px; margin-bottom: 30px; }
+      .grid { grid-template-columns: 1fr; gap: 18px; }
+      .theme-btn { width: 40px; height: 40px; font-size: 20px; top: 14px; left: 16px; }
+      .back-link { font-size: 15px; padding: 8px 16px; top: 20px; right: 18px; }
+      .more-btn { font-size: 18px; padding: 10px 30px; }
+      .mc-title { font-size: 30px; letter-spacing: 6px; }
+    }
+
+    /* 查看更多（密码门） */
+    .secret-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 54px;
+    }
+    .lock-icon {
+      font-size: 40px;
+      filter: drop-shadow(0 0 10px rgba(184, 138, 224, .5));
+      animation: lockFloat 3s ease-in-out infinite;
+    }
+    @keyframes lockFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .more-btn {
+      padding: 13px 42px;
+      border: 2px solid var(--accent);
+      border-radius: 30px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 22px;
+      letter-spacing: 5px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .3s ease;
+    }
+    .more-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.06);
+    }
+    .more-btn.runaway {
+      position: fixed;
+      z-index: 50;
+      transition: left .5s cubic-bezier(.68,-0.55,.27,1.55), top .5s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+
+    /* MC 游戏区 */
+    .mc-section {
+      margin-top: 54px;
+      animation: revealIn .8s ease;
+    }
+    @keyframes revealIn {
+      from { opacity: 0; transform: translateY(20px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .mc-title {
+      text-align: center;
+      font-size: 38px;
+      font-weight: 300;
+      letter-spacing: 8px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+    .mc-sub {
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 3px;
+      color: var(--text-sub);
+      margin-bottom: 34px;
+    }
+  </style>
+</head>
+<body>
+  <div class="star" style="top: 12%; left: 25%; width: 3px; height: 3px;"></div>
+  <div class="star" style="top: 30%; left: 70%; width: 2px; height: 2px; animation-delay: 1s;"></div>
+  <div class="star" style="top: 60%; left: 15%; width: 2px; height: 2px; animation-delay: 2s;"></div>
+  <div class="star" style="top: 75%; left: 55%; width: 3px; height: 3px; animation-delay: 0.5s;"></div>
+  <div class="star" style="top: 20%; left: 85%; width: 2px; height: 2px; animation-delay: 1.5s;"></div>
+  <div class="star" style="top: 45%; left: 40%; width: 2px; height: 2px; animation-delay: 2.5s;"></div>
+  <div class="star" style="top: 85%; left: 30%; width: 2px; height: 2px; animation-delay: 3s;"></div>
+
+  <button class="theme-btn" id="themeBtn" title="切换风格">🌙</button>
+  <a class="back-link" href="index.html">返回主页</a>
+
+  <div class="container">
+    <div class="page-title">游戏中心</div>
+    <div class="page-sub">选择一个游戏开始吧</div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <div class="card-name">2048</div>
+        <div class="card-desc">滑动数字方块，相同数字合并，冲击 2048！</div>
+        <div class="card-links">
+          <a class="link-online" href="games/2048.html">在线玩</a>
+          <a class="link-download" href="games/2048.html" download>下载</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💣</div>
+        <div class="card-name">扫雷</div>
+        <div class="card-desc">经典扫雷，避开所有地雷，挑战最快时间。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/saolei.html">在线玩</a>
+          <a class="link-download" href="games/saolei.html" download>下载</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🧩</div>
+        <div class="card-name">数字华容道</div>
+        <div class="card-desc">点击数字移动滑块，把数字按顺序排好。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/shuzihuairongdao.html">在线玩</a>
+          <a class="link-download" href="games/shuzihuairongdao.html" download>下载</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🦖</div>
+        <div class="card-name">恐龙游戏</div>
+        <div class="card-desc">Chrome 断网小恐龙，跳跃躲避仙人掌，越跑越快。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/konglongyouxi.html">在线玩</a>
+          <a class="link-download" href="games/konglongyouxi.html" download>下载</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🐤</div>
+        <div class="card-name">飞扬的小鸟</div>
+        <div class="card-desc">点击屏幕扇动翅膀，穿过一根根水管。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/feiyangdexiaoniao.html">在线玩</a>
+          <a class="link-download" href="games/feiyangdexiaoniao.html" download>下载</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">✈️</div>
+        <div class="card-name">飞机大战</div>
+        <div class="card-desc">驾驶战机消灭敌机，躲避弹幕，活得越久分越高。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/feijidazhan.html">在线玩</a>
+          <a class="link-download" href="games/feijidazhan.html" download>下载</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 查看更多游戏（密码门） -->
+    <div class="secret-area" id="secretArea">
+      <div class="lock-icon">🔒</div>
+      <button class="more-btn" id="moreBtn">查看更多游戏</button>
+    </div>
+
+    <!-- MC 游戏区（解锁后显示） -->
+    <div class="mc-section" id="mcSection" hidden>
+      <div class="mc-title">⛏️ Minecraft 游玩区</div>
+      <div class="mc-sub">点击在线玩直接开进存档，下载为压缩包（含各版本整合包）</div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">🌱</div>
+          <div class="card-name">MC 1.6.4-Lite</div>
+          <div class="card-desc">MC1.6.4+Lite 整合包，轻量配置，流畅生存。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/1.6.4-lite.html">在线玩</a>
+            <a class="link-download" href="games/zips/1.6.4-lite.zip" download>下载<span class="dl-size">24.4 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔮</div>
+          <div class="card-name">MC 1.6.4-Magic</div>
+          <div class="card-desc">MC1.6.4+Magic 整合包，神秘魔法世界等你探索。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/1.6.4-magic.html">在线玩</a>
+            <a class="link-download" href="games/zips/1.6.4-magic.zip" download>下载<span class="dl-size">28.6 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">☁️</div>
+          <div class="card-name">MC 1.6.4-Skyfactory</div>
+          <div class="card-desc">MC1.6.4+Skyfactory 整合包，从一棵树开始的空岛工厂。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/1.6.4-skyfactory.html">在线玩</a>
+            <a class="link-download" href="games/zips/1.6.4-skyfactory.zip" download>下载<span class="dl-size">25.1 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚙️</div>
+          <div class="card-name">MC 1.6.4-Tech</div>
+          <div class="card-desc">MC1.6.4+Tech 整合包，机械与自动化科技生存。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/1.6.4-tech.html">在线玩</a>
+            <a class="link-download" href="games/zips/1.6.4-tech.zip" download>下载<span class="dl-size">26.9 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔨</div>
+          <div class="card-name">MC 1.8.8</div>
+          <div class="card-desc">MC 1.8.8 版本，经典老版本，轻量流畅。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/1.8.8.html">在线玩</a>
+            <a class="link-download" href="games/zips/1.8.8.zip" download>下载<span class="dl-size">10.8 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🗡️</div>
+          <div class="card-name">MC 1.12.2</div>
+          <div class="card-desc">MC 1.12.2 版本，模组黄金年代的经典版本。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/1.12.2.html">在线玩</a>
+            <a class="link-download" href="games/zips/1.12.2.zip" download>下载<span class="dl-size">18.0 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌍</div>
+          <div class="card-name">MC 26.2</div>
+          <div class="card-desc">MC 26.2 版本，新版特性，原版生存新体验。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/26.2.html">在线玩</a>
+            <a class="link-download" href="games/zips/26.2.zip" download>下载<span class="dl-size">55.2 MB</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🚀</div>
+          <div class="card-name">MC 26.3</div>
+          <div class="card-desc">MC 26.3 版本，最新版本，抢先体验。</div>
+          <div class="card-links">
+            <a class="link-online" href="games/26.3.html">在线玩</a>
+            <a class="link-download" href="games/zips/26.3.zip" download>下载<span class="dl-size">65.2 MB</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('themeBtn');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark');
+      btn.textContent = '☀️';
+    }
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+
+    // 查看更多游戏：密码 cmkajjj，输错按钮会跑
+    const moreBtn = document.getElementById('moreBtn');
+    const mcSection = document.getElementById('mcSection');
+    const secretArea = document.getElementById('secretArea');
+
+    moreBtn.addEventListener('click', () => {
+      const p = prompt('🔒 请输入密码：');
+      if (p === null || p === '') return; // 取消不惩罚
+
+      if (p === 'cmkajjj') {
+        mcSection.hidden = false;
+        mcSection.scrollIntoView({ behavior: 'smooth' });
+        secretArea.remove();
+      } else {
+        // 输错 → 按钮随机逃跑 🏃
+        moreBtn.classList.add('runaway');
+        const top = 10 + Math.random() * 70;   // 10% ~ 80% 视口高度
+        const left = 8 + Math.random() * 78;   // 8%  ~ 86% 视口宽度
+        moreBtn.style.top = top + 'vh';
+        moreBtn.style.left = left + 'vw';
+        moreBtn.style.margin = '0';
+        moreBtn.textContent = '再试一次？';
+      }
+    });
+  </script>
+</body>
+</html>

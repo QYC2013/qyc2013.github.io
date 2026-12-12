@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飞扬的小鸟 - 在线玩</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #4ec0ca;
+            overflow: hidden;
+        }
+        #game {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="game" src="https://flappybird.gg/game" allowfullscreen="true" scrolling="no"></iframe>
+    <script>
+        const game = document.getElementById('game');
+        function resize() {
+            game.style.height = window.innerHeight + 'px';
+        }
+        window.addEventListener('resize', resize);
+        resize();
+    </script>
+</body>
+</html>

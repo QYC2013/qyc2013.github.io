@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>反应力测试</title>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--text:#e6edf3;--sub:#8b949e;
+  --border:#30363d;--border2:#3d444d;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--amber:#d29922;
+  --radius:12px;--radius-sm:8px;--shadow:0 4px 16px rgba(0,0,0,.4);
+}
+body.light{
+  --bg:#ffffff;--surface:#f6f8fa;--surface2:#ffffff;--text:#1f2328;--sub:#656d76;
+  --border:#d0d7de;--border2:#afb8c1;--accent:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;
+  --shadow:0 4px 16px rgba(0,0,0,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  transition:background .3s,color .3s;
+}
+.back-btn{
+  position:fixed;top:10px;left:10px;z-index:999;
+  background:var(--surface);color:var(--text);border:1px solid var(--border2);
+  padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px;box-shadow:var(--shadow);
+}
+.back-btn:hover{border-color:var(--accent)}
+.theme-btn{
+  position:fixed;top:10px;right:10px;z-index:999;
+  background:var(--surface);color:var(--text);border:1px solid var(--border2);
+  width:36px;height:36px;border-radius:999px;font-size:16px;cursor:pointer;box-shadow:var(--shadow);
+}
+.wrap{width:100%;max-width:640px;padding:56px 16px 32px}
+h1{text-align:center;font-size:28px;letter-spacing:2px;margin-bottom:6px}
+.tagline{text-align:center;color:var(--sub);font-size:14px;margin-bottom:24px}
+.hud{display:flex;justify-content:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.hud-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:8px 16px;font-size:14px;color:var(--sub);display:flex;gap:8px;align-items:center;
+}
+.hud-item b{color:var(--accent);font-size:16px}
+.actions{display:flex;justify-content:center;margin-bottom:16px}
+.actions button{
+  background:var(--surface);color:var(--text);border:1px solid var(--border2);
+  padding:6px 18px;border-radius:999px;font-size:14px;cursor:pointer;
+}
+.actions button:hover{border-color:var(--accent);color:var(--accent)}
+.rt-panel{
+  position:relative;height:320px;border-radius:var(--radius);display:grid;place-items:center;
+  text-align:center;padding:24px;cursor:pointer;user-select:none;
+  background:var(--surface2);border:1px solid var(--border2);box-shadow:var(--shadow);
+  transition:background .2s,border-color .2s;
+}
+.rt-panel .rt-title{font-size:clamp(22px,5vw,30px);font-weight:900;letter-spacing:-.03em}
+.rt-panel .rt-sub{color:var(--sub);font-size:14px;margin-top:8px}
+.rt-dot{
+  display:inline-block;margin:6px 4px 0;padding:4px 10px;font-size:12px;
+  border-radius:999px;border:1px solid var(--border);color:var(--sub);
+}
+.rt-dot.done{color:var(--text);border-color:var(--border2)}
+.rt-dot.done.best{color:var(--green);border-color:var(--green);font-weight:bold}
+.rt-panel.wait{background:radial-gradient(120% 120% at 50% 0%,rgba(248,81,73,.22),transparent 70%),var(--surface2);border-color:var(--red)}
+.rt-panel.go{background:radial-gradient(120% 120% at 50% 0%,rgba(63,185,80,.3),transparent 70%),var(--surface2);border-color:var(--green)}
+.rt-panel.early{background:radial-gradient(120% 120% at 50% 0%,rgba(210,153,34,.25),transparent 70%),var(--surface2);border-color:var(--amber)}
+.rt-scale{margin-top:20px}
+.rt-scale .bar{position:relative;height:8px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
+.rt-scale .mark{
+  position:absolute;top:-5px;width:4px;height:16px;border-radius:2px;
+  background:var(--accent);transition:left .4s;
+}
+.rt-scale .labels{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;margin-top:6px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);
+}
+.card h3{font-size:15px;margin-bottom:10px}
+.card ol{padding-left:20px;color:var(--sub);font-size:13px;line-height:1.9}
+.best-line{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);padding:5px 0}
+.best-line strong{color:var(--text)}
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);
+  background:var(--surface2);border:1px solid var(--green);color:var(--text);
+  padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:998;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<a class="back-btn" href="../game.html">← 返回游戏中心</a>
+<button class="theme-btn" id="themeBtn" title="切换主题">🌙</button>
+<div class="wrap">
+  <h1>🎯 反应力测试</h1>
+  <div class="tagline">屏幕变绿时立刻点击，5 轮取平均——看看你的手速是 200ms 还是 350ms</div>
+
+  <div class="hud">
+    <div class="hud-item">本轮<b id="hudRound">0/5</b></div>
+    <div class="hud-item">最近<b id="hudLast">—</b></div>
+    <div class="hud-item">平均<b id="hudAvg">—</b></div>
+  </div>
+  <div class="actions"><button id="resetBtn" type="button">重测</button></div>
+
+  <div class="rt-panel" id="panel" role="button" tabindex="0" aria-label="反应测试区域">
+    <div>
+      <div class="rt-title" id="rtTitle">点击开始</div>
+      <div class="rt-sub" id="rtSub">屏幕变绿时立刻点击，共 5 轮</div>
+      <div class="rt-dots" id="rtDots"><span class="rt-dot">第 1 轮</span><span class="rt-dot">第 2 轮</span><span class="rt-dot">第 3 轮</span><span class="rt-dot">第 4 轮</span><span class="rt-dot">第 5 轮</span></div>
+    </div>
+  </div>
+
+  <div class="rt-scale">
+    <div class="bar"><span class="mark" id="mark" style="left:0%"></span></div>
+    <div class="labels"><span>150ms 顶尖</span><span>250ms 平均</span><span>400ms 偏慢</span></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>怎么玩</h3>
+      <ol>
+        <li>点击画面开始，先看到红色「等待」。</li>
+        <li>屏幕变绿的瞬间立刻点击。</li>
+        <li>变绿前点了算抢跑，本轮作废。</li>
+        <li>完成 5 轮，取平均成绩记录。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>本机记录</h3>
+      <div class="best-line"><span>最佳平均</span><strong id="sideBest">—</strong></div>
+      <div class="best-line"><span>单轮最快</span><strong id="sideFast">—</strong></div>
+      <h3 style="margin-top:14px">参考水平</h3>
+      <div class="best-line"><span>150–200ms</span><strong>顶尖</strong></div>
+      <div class="best-line"><span>200–250ms</span><strong>很快</strong></div>
+      <div class="best-line"><span>250–320ms</span><strong>正常</strong></div>
+      <div class="best-line"><span>320ms 以上</span><strong>偏慢</strong></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  /* 主题切换（与游戏中心同款） */
+  var themeBtn=document.getElementById('themeBtn');
+  function applyTheme(t){
+    document.body.classList.toggle('light',t==='light');
+    themeBtn.textContent=t==='light'?'🌞':'🌙';
+    try{localStorage.setItem('h5net.theme',t);}catch(e){}
+  }
+  var saved='dark';
+  try{saved=localStorage.getItem('h5net.theme')||'dark';}catch(e){}
+  applyTheme(saved);
+  themeBtn.addEventListener('click',function(){
+    applyTheme(document.body.classList.contains('light')?'dark':'light');
+  });
+
+  /* 本机记录（替代原站 H5.*） */
+  function toast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg;t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},2200);
+  }
+  function paintBest(){
+    var best=parseInt(localStorage.getItem('h5net.reaction.best')||'0',10);
+    document.getElementById('sideBest').textContent=best?best+' ms':'—';
+    var fast=parseInt(localStorage.getItem('h5net.reaction.fast')||'0',10);
+    document.getElementById('sideFast').textContent=fast?fast+' ms':'—';
+  }
+
+  var panel=document.getElementById('panel');
+  var title=document.getElementById('rtTitle');
+  var sub=document.getElementById('rtSub');
+  var dots=document.getElementById('rtDots');
+  var mark=document.getElementById('mark');
+  var elRound=document.getElementById('hudRound');
+  var elLast=document.getElementById('hudLast');
+  var elAvg=document.getElementById('hudAvg');
+
+  var ROUNDS=5;
+  var state='idle'; // idle | wait | go | early | between
+  var results=[],t0=0,timer=null;
+
+  function renderDots(){
+    var html='';
+    for(var i=0;i<ROUNDS;i++){
+      if(results[i]!==undefined){
+        html+='<span class="rt-dot done'+(results[i]===Math.min.apply(null,results)?' best':'')+'">'+results[i]+'ms</span>';
+      }else{
+        html+='<span class="rt-dot">第 '+(i+1)+' 轮</span>';
+      }
+    }
+    dots.innerHTML=html;
+    elRound.textContent=results.length+'/'+ROUNDS;
+  }
+
+  function setPanel(cls){panel.className='rt-panel'+(cls?' '+cls:'');}
+
+  function idle(){
+    state='idle';
+    clearTimeout(timer);
+    setPanel('');
+    title.textContent='点击开始';
+    sub.textContent='屏幕变绿时立刻点击，共 5 轮';
+    results=[];
+    renderDots();
+    elLast.textContent='—';
+    elAvg.textContent='—';
+    mark.style.left='0%';
+  }
+
+  function nextRound(){
+    if(results.length>=ROUNDS){finish();return;}
+    state='wait';
+    setPanel('wait');
+    title.textContent='等待…';
+    sub.textContent='别急，变绿再点（第 '+(results.length+1)+' 轮）';
+    renderDots();
+    var delay=900+Math.random()*2200;
+    timer=setTimeout(function(){
+      state='go';
+      t0=performance.now();
+      setPanel('go');
+      title.textContent='点！';
+      sub.textContent='现在！';
+    },delay);
+  }
+
+  function finish(){
+    state='done';
+    var sum=results.reduce(function(a,b){return a+b;},0);
+    var avg=Math.round(sum/results.length);
+    setPanel('');
+    title.textContent=avg+' ms';
+    sub.textContent=avg<200?'顶尖反应，职业选手级别。':
+      avg<250?'很快，比大多数人敏捷。':
+        avg<320?'正常水平，人类平均线附近。':'偏慢，休息一下再测一次？';
+    elAvg.textContent=avg+'ms';
+    mark.style.left=Math.max(0,Math.min(100,(avg-150)/250*100))+'%';
+
+    var best=parseInt(localStorage.getItem('h5net.reaction.best')||'0',10);
+    if(!best||avg<best){
+      try{localStorage.setItem('h5net.reaction.best',avg);}catch(e){}
+      toast('新的最佳平均：'+avg+' ms');
+      title.textContent=avg+' ms · 新纪录';
+    }
+    var fast=parseInt(localStorage.getItem('h5net.reaction.fast')||'0',10);
+    var min=Math.min.apply(null,results);
+    if(!fast||min<fast){
+      try{localStorage.setItem('h5net.reaction.fast',min);}catch(e){}
+    }
+    paintBest();
+  }
+
+  function tap(){
+    if(state==='idle'||state==='done'){results=[];idle();nextRound();return;}
+    if(state==='wait'){
+      clearTimeout(timer);
+      state='early';
+      setPanel('early');
+      title.textContent='抢跑了';
+      sub.textContent='还没变绿就点了，本轮重来。点一下继续。';
+      return;
+    }
+    if(state==='early'){nextRound();return;}
+    if(state==='go'){
+      var ms=Math.round(performance.now()-t0);
+      results.push(ms);
+      elLast.textContent=ms+'ms';
+      setPanel('');
+      title.textContent=ms+' ms';
+      sub.textContent=results.length>=ROUNDS?'正在结算…':'点击进入第 '+(results.length+1)+' 轮';
+      renderDots();
+      state='between';
+      setTimeout(nextRound,550);
+    }
+  }
+
+  panel.addEventListener('click',tap);
+  panel.addEventListener('keydown',function(e){
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();tap();}
+  });
+  document.getElementById('resetBtn').addEventListener('click',idle);
+
+  idle();
+  paintBest();
+})();
+</script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

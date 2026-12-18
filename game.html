@@ -305,6 +305,24 @@
       transition: left .5s cubic-bezier(.68,-0.55,.27,1.55), top .5s cubic-bezier(.68,-0.55,.27,1.55);
     }
 
+    /* 分类标题 */
+    .sec-title {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 300;
+      letter-spacing: 8px;
+      color: var(--text-main);
+      margin: 58px 0 8px;
+    }
+    .sec-title:first-of-type { margin-top: 8px; }
+    .sec-sub {
+      text-align: center;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: var(--text-sub);
+      margin-bottom: 30px;
+    }
+
     /* MC 游戏区 */
     .mc-section {
       margin-top: 54px;
@@ -359,64 +377,61 @@
     <div class="page-title">游戏中心</div>
     <div class="page-sub">选择一个游戏开始吧</div>
 
-    <div class="grid">
+    <div class="sec-title">小型游戏</div>
+    <div class="sec-sub">轻量休闲，点开即玩</div>
+<div class="grid">
       <div class="card">
         <div class="card-icon">🔢</div>
         <div class="card-name">2048</div>
         <div class="card-desc">滑动数字方块，相同数字合并，冲击 2048！</div>
         <div class="card-links">
-          <a class="link-online" href="games/2048.html">在线玩</a>
-          <a class="link-download" href="games/2048.html" download>下载</a>
+          <a class="link-online" href="games/small/2048.html">在线玩</a>
+          <a class="link-download" href="games/small/2048.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">💣</div>
         <div class="card-name">扫雷</div>
         <div class="card-desc">经典扫雷，避开所有地雷，挑战最快时间。</div>
         <div class="card-links">
-          <a class="link-online" href="games/saolei.html">在线玩</a>
-          <a class="link-download" href="games/saolei.html" download>下载</a>
+          <a class="link-online" href="games/small/minesweeper.html">在线玩</a>
+          <a class="link-download" href="games/small/minesweeper.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🧩</div>
         <div class="card-name">数字华容道</div>
         <div class="card-desc">点击数字移动滑块，把数字按顺序排好。</div>
         <div class="card-links">
-          <a class="link-online" href="games/shuzihuarongdao.html">在线玩</a>
-          <a class="link-download" href="games/shuzihuairongdao.html" download>下载</a>
+          <a class="link-online" href="games/small/numberslider.html">在线玩</a>
+          <a class="link-download" href="games/small/numberslider.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🦖</div>
         <div class="card-name">恐龙游戏</div>
         <div class="card-desc">Chrome 断网小恐龙，跳跃躲避仙人掌，越跑越快。</div>
         <div class="card-links">
-          <a class="link-online" href="games/konglongyouxi.html">在线玩</a>
-          <a class="link-download" href="games/konglongyouxi.html" download>下载</a>
+          <a class="link-online" href="games/small/dino.html">在线玩</a>
+          <a class="link-download" href="games/small/dino.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🐤</div>
         <div class="card-name">飞扬的小鸟</div>
         <div class="card-desc">点击屏幕扇动翅膀，穿过一根根水管。</div>
         <div class="card-links">
-          <a class="link-online" href="games/feiyangdexiaoniao.html">在线玩</a>
-          <a class="link-download" href="games/feiyangdexiaoniao.html" download>下载</a>
+          <a class="link-online" href="games/small/flappy_bird.html">在线玩</a>
+          <a class="link-download" href="games/small/flappy_bird.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">✈️</div>
         <div class="card-name">飞机大战</div>
         <div class="card-desc">驾驶战机消灭敌机，躲避弹幕，活得越久分越高。</div>
         <div class="card-links">
-          <a class="link-online" href="games/feijidazhan.html">在线玩</a>
-          <a class="link-download" href="games/feijidazhan.html" download>下载</a>
+          <a class="link-online" href="games/small/plane_battle.html">在线玩</a>
+          <a class="link-download" href="games/small/plane_battle.html" download>下载</a>
         </div>
       </div>
       <div class="card">
@@ -424,148 +439,207 @@
         <div class="card-name">井字棋</div>
         <div class="card-desc">经典三连棋，人机对战，先连成一条线获胜。</div>
         <div class="card-links">
-          <a class="link-online" href="games/sanziqi.html">在线玩</a>
-          <a class="link-download" href="games/sanziqi.html" download>下载</a>
+          <a class="link-online" href="games/small/sanziqi.html">在线玩</a>
+          <a class="link-download" href="games/small/sanziqi.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🃏</div>
         <div class="card-name">记忆翻牌</div>
         <div class="card-desc">翻开卡片配对，考验记忆力的休闲小游戏。</div>
         <div class="card-links">
-          <a class="link-online" href="games/jiyifanpai.html">在线玩</a>
-          <a class="link-download" href="games/jiyifanpai.html" download>下载</a>
+          <a class="link-online" href="games/small/memory.html">在线玩</a>
+          <a class="link-download" href="games/small/memory.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🔤</div>
         <div class="card-name">猜单词三合一</div>
         <div class="card-desc">猜单词 / 猜数字 / 猜字母，三个游戏合一页。</div>
         <div class="card-links">
-          <a class="link-online" href="games/caidanci.html">在线玩</a>
-          <a class="link-download" href="games/caidanci.html" download>下载</a>
+          <a class="link-online" href="games/small/wordle.html">在线玩</a>
+          <a class="link-download" href="games/small/wordle.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🐍</div>
         <div class="card-name">贪吃蛇</div>
         <div class="card-desc">吃食物变长，别撞到自己和墙，越吃越快。</div>
         <div class="card-links">
-          <a class="link-online" href="games/tanchishe.html">在线玩</a>
-          <a class="link-download" href="games/tanchishe.html" download>下载</a>
+          <a class="link-online" href="games/small/snake.html">在线玩</a>
+          <a class="link-download" href="games/small/snake.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🧱</div>
         <div class="card-name">打砖块</div>
         <div class="card-desc">移动挡板反弹小球，清光所有砖块过关。</div>
         <div class="card-links">
-          <a class="link-online" href="games/dazhuankuai.html">在线玩</a>
-          <a class="link-download" href="games/dazhuankuai.html" download>下载</a>
+          <a class="link-online" href="games/small/breakout.html">在线玩</a>
+          <a class="link-download" href="games/small/breakout.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🏓</div>
         <div class="card-name">弹球对战</div>
         <div class="card-desc">和 AI 对打弹球，先得 7 分获胜。</div>
         <div class="card-links">
-          <a class="link-online" href="games/tanqiuduizhan.html">在线玩</a>
-          <a class="link-download" href="games/tanqiuduizhan.html" download>下载</a>
+          <a class="link-online" href="games/small/pong.html">在线玩</a>
+          <a class="link-download" href="games/small/pong.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🐹</div>
         <div class="card-name">打地鼠</div>
         <div class="card-desc">地鼠冒头就点，30 秒内看你能打中多少只。</div>
         <div class="card-links">
-          <a class="link-online" href="games/dadishu.html">在线玩</a>
-          <a class="link-download" href="games/dadishu.html" download>下载</a>
+          <a class="link-online" href="games/small/dadishu.html">在线玩</a>
+          <a class="link-download" href="games/small/dadishu.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🎵</div>
         <div class="card-name">节奏点击</div>
         <div class="card-desc">音符到判定线时按 D F J K，追求 Perfect 连击。</div>
         <div class="card-links">
-          <a class="link-online" href="games/jiezoudianji.html">在线玩</a>
-          <a class="link-download" href="games/jiezoudianji.html" download>下载</a>
+          <a class="link-online" href="games/small/rhythm_tap.html.html">在线玩</a>
+          <a class="link-download" href="games/small/rhythm_tap.html.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🧠</div>
         <div class="card-name">西蒙游戏</div>
         <div class="card-desc">记住颜色闪烁顺序并复现，看你能撑到第几轮。</div>
         <div class="card-links">
-          <a class="link-online" href="games/ximengyouxi.html">在线玩</a>
-          <a class="link-download" href="games/ximengyouxi.html" download>下载</a>
+          <a class="link-online" href="games/small/simon_says.html">在线玩</a>
+          <a class="link-download" href="games/small/simon_says.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🎰</div>
         <div class="card-name">老虎机</div>
         <div class="card-desc">押注开转，三连中奖赢金币，试试你的手气。</div>
         <div class="card-links">
-          <a class="link-online" href="games/laohuji.html">在线玩</a>
-          <a class="link-download" href="games/laohuji.html" download>下载</a>
+          <a class="link-online" href="games/small/laohuji.html">在线玩</a>
+          <a class="link-download" href="games/small/laohuji.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🌀</div>
         <div class="card-name">迷宫</div>
         <div class="card-desc">方向键走出随机迷宫，抵达终点，三种难度。</div>
         <div class="card-links">
-          <a class="link-online" href="games/migong.html">在线玩</a>
-          <a class="link-download" href="games/migong.html" download>下载</a>
+          <a class="link-online" href="games/small/maze.html">在线玩</a>
+          <a class="link-download" href="games/small/maze.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🟡</div>
         <div class="card-name">四子棋</div>
         <div class="card-desc">和 AI 轮流投子，先连成四子的一方获胜。</div>
         <div class="card-links">
-          <a class="link-online" href="games/siziqi.html">在线玩</a>
-          <a class="link-download" href="games/siziqi.html" download>下载</a>
+          <a class="link-online" href="games/small/siziqi.html">在线玩</a>
+          <a class="link-download" href="games/small/siziqi.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">9️⃣</div>
         <div class="card-name">数独</div>
         <div class="card-desc">经典 9×9 数独填空，三档难度，带计时和错误提示。</div>
         <div class="card-links">
-          <a class="link-online" href="games/shudu.html">在线玩</a>
-          <a class="link-download" href="games/shudu.html" download>下载</a>
+          <a class="link-online" href="games/small/shudu.html">在线玩</a>
+          <a class="link-download" href="games/small/shudu.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🎨</div>
         <div class="card-name">颜色扩散</div>
         <div class="card-desc">选颜色从左上角扩散，把整块棋盘染成同色。</div>
         <div class="card-links">
-          <a class="link-online" href="games/yansekuosan.html">在线玩</a>
-          <a class="link-download" href="games/yansekuosan.html" download>下载</a>
+          <a class="link-online" href="games/small/color_flood.html">在线玩</a>
+          <a class="link-download" href="games/small/color_flood.html" download>下载</a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-icon">🟪</div>
         <div class="card-name">俄罗斯方块</div>
         <div class="card-desc">经典方块消除，旋转堆叠消行，越玩越快。</div>
         <div class="card-links">
-          <a class="link-online" href="games/eluosifangkuai.html">在线玩</a>
-          <a class="link-download" href="games/eluosifangkuai.html" download>下载</a>
+          <a class="link-online" href="games/small/tetris.html">在线玩</a>
+          <a class="link-download" href="games/small/tetris.html" download>下载</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-name">反应力测试</div>
+        <div class="card-desc">屏幕变绿的瞬间点击，看看你的反应有多快。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/small/reaction_test.html">在线玩</a>
+          <a class="link-download" href="games/small/reaction_test.html" download>下载</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">中型游戏</div>
+    <div class="sec-sub">有剧情有机制，来一把完整的</div>
+<div class="grid">
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-name">OJ 运维模拟器</div>
+        <div class="card-desc">你是 OJ 站长：接工单、修服务器，在评测爆炸前撑住全场。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/medium/ojyunwei.html">在线玩</a>
+          <a class="link-download" href="games/medium/ojyunwei.html" download>下载</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎓</div>
+        <div class="card-name">VR OI 考场</div>
+        <div class="card-desc">第一人称闯进 OI 考场：答题躲监考，还能和保安打一架。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/medium/vr_oi.html">在线玩</a>
+          <a class="link-download" href="games/medium/vr_oi.html" download>下载</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">大型游戏</div>
+    <div class="sec-sub">压轴大作，建议留出充足时间</div>
+<div class="grid">
+      <div class="card">
+        <div class="card-icon">📜</div>
+        <div class="card-name">几猫CS</div>
+        <div class="card-desc">文字寓言冒险：在盐碱之地一路抉择，书写你自己的传说。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/large/jimaocs.html">在线玩</a>
+          <a class="link-download" href="games/large/jimaocs.html" download>下载</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚽</div>
+        <div class="card-name">口袋足球 3D</div>
+        <div class="card-desc">七人制足球对战，从弱旅踢到冠军，战平还有点球大战。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/large/soccer3d.html">在线玩</a>
+          <a class="link-download" href="games/large/soccer3d.html" download>下载</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏸</div>
+        <div class="card-name">羽球突击</div>
+        <div class="card-desc">第一人称羽毛球：握拳挥拍（或用鼠标），先到 11 分获胜。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/large/shuttlestrike.html">在线玩</a>
+          <a class="link-download" href="games/large/shuttlestrike.html" download>下载</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗡️</div>
+        <div class="card-name">青云宗 · 御剑采灵</div>
+        <div class="card-desc">御剑飞行采灵气，小心浮空石把你撞飞——光影很漂亮。</div>
+        <div class="card-links">
+          <a class="link-online" href="games/large/qingyun_sword.html">在线玩</a>
+          <a class="link-download" href="games/large/qingyun_sword.html" download>下载</a>
         </div>
       </div>
     </div>
@@ -576,7 +650,7 @@
 
     <!-- MC 游戏区（解锁后显示） -->
     <div class="mc-section" id="mcSection" hidden>
-      <div class="mc-title">⛏️ Minecraft 游玩区</div>
+      <div class="mc-title">⛏️ Minecraft 游玩区 · 大型</div>
       <div class="mc-sub">点击在线玩直接开进存档，下载为压缩包（含各版本整合包）</div>
       <div class="mc-tip">⚠️ 由于 GitHub 太慢，很不推荐在线游玩；如果无需下载，可以去 <a href="https://mcjs.link" target="_blank" rel="noopener">mcjs</a></div>
       <div class="grid">
@@ -585,7 +659,7 @@
           <div class="card-name">MC 1.6.4-Lite</div>
           <div class="card-desc">MC1.6.4+Lite 整合包，轻量配置，流畅生存。</div>
           <div class="card-links">
-            <a class="link-online" href="games/1.6.4-lite.html">在线玩</a>
+            <a class="link-online" href="games/large/1.6.4-lite.html">在线玩</a>
             <a class="link-download" href="games/zips/1.6.4-lite.zip" download>下载<span class="dl-size">24.4 MB</span></a>
           </div>
         </div>
@@ -594,7 +668,7 @@
           <div class="card-name">MC 1.6.4-Magic</div>
           <div class="card-desc">MC1.6.4+Magic 整合包，神秘魔法世界等你探索。</div>
           <div class="card-links">
-            <a class="link-online" href="games/1.6.4-magic.html">在线玩</a>
+            <a class="link-online" href="games/large/1.6.4-magic.html">在线玩</a>
             <a class="link-download" href="games/zips/1.6.4-magic.zip" download>下载<span class="dl-size">28.6 MB</span></a>
           </div>
         </div>
@@ -603,7 +677,7 @@
           <div class="card-name">MC 1.6.4-Skyfactory</div>
           <div class="card-desc">MC1.6.4+Skyfactory 整合包，从一棵树开始的空岛工厂。</div>
           <div class="card-links">
-            <a class="link-online" href="games/1.6.4-skyfactory.html">在线玩</a>
+            <a class="link-online" href="games/large/1.6.4-skyfactory.html">在线玩</a>
             <a class="link-download" href="games/zips/1.6.4-skyfactory.zip" download>下载<span class="dl-size">25.1 MB</span></a>
           </div>
         </div>
@@ -612,7 +686,7 @@
           <div class="card-name">MC 1.6.4-Tech</div>
           <div class="card-desc">MC1.6.4+Tech 整合包，机械与自动化科技生存。</div>
           <div class="card-links">
-            <a class="link-online" href="games/1.6.4-tech.html">在线玩</a>
+            <a class="link-online" href="games/large/1.6.4-tech.html">在线玩</a>
             <a class="link-download" href="games/zips/1.6.4-tech.zip" download>下载<span class="dl-size">26.9 MB</span></a>
           </div>
         </div>
@@ -621,7 +695,7 @@
           <div class="card-name">MC 1.8.8</div>
           <div class="card-desc">MC 1.8.8 版本，经典老版本，轻量流畅。</div>
           <div class="card-links">
-            <a class="link-online" href="games/1.8.8.html">在线玩</a>
+            <a class="link-online" href="games/large/1.8.8.html">在线玩</a>
             <a class="link-download" href="games/zips/1.8.8.zip" download>下载<span class="dl-size">10.8 MB</span></a>
           </div>
         </div>
@@ -630,7 +704,7 @@
           <div class="card-name">MC 1.12.2</div>
           <div class="card-desc">MC 1.12.2 版本，模组黄金年代的经典版本。</div>
           <div class="card-links">
-            <a class="link-online" href="games/1.12.2.html">在线玩</a>
+            <a class="link-online" href="games/large/1.12.2.html">在线玩</a>
             <a class="link-download" href="games/zips/1.12.2.zip" download>下载<span class="dl-size">18.0 MB</span></a>
           </div>
         </div>
@@ -639,7 +713,7 @@
           <div class="card-name">MC 26.2</div>
           <div class="card-desc">MC 26.2 版本，新版特性，原版生存新体验。</div>
           <div class="card-links">
-            <a class="link-online" href="games/26.2.html">在线玩</a>
+            <a class="link-online" href="games/large/26.2.html">在线玩</a>
             <a class="link-download" href="games/zips/26.2.zip" download>下载<span class="dl-size">55.2 MB</span></a>
           </div>
         </div>
@@ -648,7 +722,7 @@
           <div class="card-name">MC 26.3</div>
           <div class="card-desc">MC 26.3 版本，最新版本，抢先体验。</div>
           <div class="card-links">
-            <a class="link-online" href="games/26.3.html">在线玩</a>
+            <a class="link-online" href="games/large/26.3.html">在线玩</a>
             <a class="link-download" href="games/zips/26.3.zip" download>下载<span class="dl-size">65.2 MB</span></a>
           </div>
         </div>
@@ -696,3 +770,4 @@
   </script>
 </body>
 </html>
+<!-- 注：部分内容可能由AI生成 -->

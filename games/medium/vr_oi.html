@@ -840,8 +840,7 @@ kbd{display:inline-block;background:#232a38;border:1px solid #39415280;
 <div id="pauseMenu" class="screen hidden">
   <div class="pbox">
     <h2>设置</h2>
-    <div class="sub">比赛时间不会因为打开这个面板而暂停。</div>
-    <div class="set-title" style="border-top:none;margin-top:10px;padding-top:0">视角手感</div>
+        <div class="set-title" style="border-top:none;margin-top:10px;padding-top:0">视角手感</div>
     <div class="setting-row">
       <label>鼠标灵敏度</label>
       <input type="range" id="turnSlider" min="1" max="20" value="10">
@@ -870,6 +869,10 @@ kbd{display:inline-block;background:#232a38;border:1px solid #39415280;
     <div class="setting-row">
       <label>镜头晃动</label>
       <span class="toggle on" id="shakeToggle"></span>
+    </div>
+    <div class="setting-row">
+      <label>战斗氛围效果</label>
+      <span class="toggle" id="tensionToggle"></span>
     </div>
     <div class="set-title">存档</div>
     <div class="row2">
@@ -3624,6 +3627,7 @@ function multiBuildAvatar(name, x, z){
    不需要重写任何视觉层逻辑。updateGuards 本身会跳过联机模式。 */
 function _multiBuildGuard(gid, x, z){
   if (typeof buildSecurityGuard !== 'function') return null;
+  if (typeof revealHp === 'function') revealHp();   /* 联机：服务端刷保安同样算战斗开始 */
   const g = buildSecurityGuard(x, z);
   g.userData = {
     alive: true,
@@ -6897,6 +6901,12 @@ function closeBag(){
   flushLockHint();
 }
 
+/* 合上背包按钮：全局绑定（此前只在触屏模式下绑过一次，电脑上点击无反应） */
+document.addEventListener('click', function(e){
+  const t = e.target && e.target.closest ? e.target.closest('#btnCloseBag') : null;
+  if (t) closeBag();
+});
+
 /* 把物品放进当前选中的快捷栏格子。
    已经挂在别的格子上就交换 —— 这样快捷栏里永远不会出现同一个物品占两格，
    而"不重复"正是"永远留着一个空格给新捡到的东西"的前提。 */
@@ -6925,7 +6935,7 @@ function renderBag(){
     const d = document.createElement('div');
     d.className = 'bslot' + (i === state.hotbarIdx ? ' sel' : '');
     d.innerHTML = '<b>' + (i + 1) + '</b>' +
-                  (it ? '<span style="color:' + it.color + '">' + it.glyph + '</span>' : '·');
+                  (it ? '<span style="color:' + it.color + '">' + it.glyph + '</span>' : '');
     d.onclick = () => { selectHotbar(i); renderBag(); };
     slots.appendChild(d);
   }
@@ -10263,6 +10273,7 @@ function unstickGuard(g, dt){
 
 function spawnTwoGuards(){
   if (state.ended) return;
+  if (typeof revealHp === 'function') revealHp();   /* 保安进场 = 战斗开始，血条/击杀数立即显示 */
   /* 联机模式下保安由服务端 spawn —— 客户端发 guard_kill 后服务端自动补刷两个。
      这里跳过避免和服务端重复 spawn。 */
   if (state.multiplayer) return;
@@ -10980,6 +10991,14 @@ function updateTension(dt, kills, nearestDist, playerSpeed){
 
 function applyTension(t, dt){
   const cvs = $('scene');
+  if (state.tensionFx === false){
+    if (cvs) cvs.style.filter = '';
+    const vg = $('tenseVignette');
+    if (vg) vg.style.opacity = '0';
+    heartPhase = 0;
+    lastBeatIdx = -1;
+    return;
+  }
 
   /* 1. 整体调色：只作用于 WebGL 画面，不污染 HUD */
   if (cvs){
@@ -11472,6 +11491,20 @@ function bindEvents(){
       saveViewSettings();
     };
   }
+  {
+    const tt = $('tensionToggle');
+    let fx = false;
+    try{ fx = localStorage.getItem('vr_oi_tensionFx') === '1'; }catch(e){}
+    state.tensionFx = fx;
+    if (tt){
+      tt.classList.toggle('on', fx);
+      tt.onclick = () => {
+        state.tensionFx = !state.tensionFx;
+        tt.classList.toggle('on', state.tensionFx);
+        try{ localStorage.setItem('vr_oi_tensionFx', state.tensionFx ? '1' : '0'); }catch(e){}
+      };
+    }
+  }
 
   /* ---------- 暂停菜单 ---------- */
   $('btnResume').onclick = closePauseMenu;
@@ -11880,6 +11913,337 @@ function init(){
 }
 
 </script>
+
+<script>
+/* ==================== 触屏支持（注入层 v2） ====================
+   检测策略：宁可误开也不漏开 ——
+   ① 初始：粗指针 / 有触屏能力即视为触屏设备（不再被 pointer:fine 否决，
+      部分安卓浏览器会把主指针报成 fine，导致上一版整个触屏层没启用）；
+   ② 兜底：桌面上如果真的来了一个 touchstart，也立刻切换到触屏模式。
+   触屏模式下把鼠标锁定相关路径全部静音：requestLock 不再尝试、
+   看门狗不再提示，否则点一下画面就弹一次"鼠标锁定失败"。
+   - 左下虚拟摇杆 → 直接读写 state.keys（W/A/S/D/Shift）
+   - 右半屏拖动 → 改写 yawTarget / pitchTarget（与鼠标同一条平滑管线）
+   - 右下按钮簇 → 调用游戏已有的 doInteract / tryJump / openBag 等函数
+   - 快捷栏是 DOM，直接点格子切换 */
+(function(){
+  'use strict';
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  const touchable = ('ontouchstart' in window) || (navigator.maxTouchPoints|0) > 0;
+  let active = coarse || touchable;
+
+  const css = document.createElement('style');
+  css.textContent = `
+  #touchUI{position:fixed;inset:0;pointer-events:none;z-index:900;display:none;font-family:inherit;}
+  #touchUI.on{display:block;}
+  #joyZone{position:absolute;left:18px;bottom:18px;width:132px;height:132px;pointer-events:auto;
+    border-radius:50%;background:rgba(30,38,58,.42);border:1px solid rgba(122,150,220,.35);touch-action:none;}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+    background:rgba(91,140,255,.5);border:1px solid rgba(140,170,255,.6);}
+  #tbtns{position:absolute;right:16px;bottom:16px;display:grid;grid-template-columns:64px 64px;gap:10px;pointer-events:auto;}
+  .tbtn{width:64px;height:52px;border-radius:12px;border:1px solid rgba(122,150,220,.4);
+    background:rgba(26,34,51,.72);color:#dbe4f7;font-size:14px;display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;touch-action:none;}
+  .tbtn.wide{grid-column:1 / 3;}
+  .tbtn:active{background:rgba(59,109,240,.55);}
+  body.touch-mode #hpBar{bottom:calc(max(12%, 92px) + 54px);}
+  body.touch-mode #hotbar{bottom:170px;}
+  body.touch-mode canvas{touch-action:none;}
+  /* 平板/大屏触屏：小地图放左上角空位，恢复正常大小；手机直接隐藏 */
+  body.touch-mode #minimapWrap{left:14px;top:14px;bottom:auto;transform:none;}
+  body.touch-phone #minimapWrap{display:none;}
+  /* 右下角让给按钮簇：设置/交卷挪到顶部右侧 */
+  body.touch-mode #btnEnd{right:14px;bottom:auto;top:16px;}
+  body.touch-mode #btnSettings{right:104px;bottom:auto;top:16px;}
+  `;
+  document.head.appendChild(css);
+
+  const ui = document.createElement('div');
+  ui.id = 'touchUI';
+  ui.innerHTML = `
+    <div id="joyZone"><div id="joyKnob"></div></div>
+    <div id="tbtns">
+      <div class="tbtn" data-act="interact">交互</div>
+      <div class="tbtn" data-act="jump">跳跃</div>
+      <div class="tbtn" data-act="use">使用</div>
+      <div class="tbtn" data-act="bag">背包</div>
+      <div class="tbtn" data-act="phone">手机</div>
+      <div class="tbtn" data-act="hand">举手</div>
+      <div class="tbtn wide" data-act="pause">暂停</div>
+    </div>`;
+  document.body.appendChild(ui);
+
+  /* patched = 触屏模式已激活（显示 UI + 静音鼠标锁）。
+     触屏笔记本同时报 fine 指针和触摸点数，不能只看 touchable 就禁掉鼠标锁 ——
+     只有粗指针设备，或真的来了触摸事件，才切换。 */
+  const fine = matchMedia('(pointer:fine)').matches;
+  let patched = false;
+  function enableTouch(){
+    if (patched) return;
+    patched = true;
+    active = true;
+    document.body.classList.add('touch-mode');
+    /* 静音鼠标锁定：触屏上没有指针锁定，反复申请只会刷"锁定失败" */
+    try {
+      if (typeof requestLock === 'function') window.requestLock = function(){};
+      if (typeof watchLockHint === 'function') window.watchLockHint = function(){};
+      if (typeof flashLockHint === 'function') window.flashLockHint = function(){};
+      /* 原版漏绑：合上背包按钮从未被绑定（PC 上点了也没反应） */
+      const bcb = document.getElementById('btnCloseBag');
+      if (bcb && !bcb.__touchFix){ bcb.__touchFix = true; bcb.addEventListener('click', () => closeBag()); }
+      /* 交互提示改成点按话术 */
+      if (typeof setPrompt === 'function' && !window.__spTouch){
+        window.__spTouch = true;
+        const sp = setPrompt;
+        window.setPrompt = t => sp(String(t)
+          .replace(/\[ ?E ?\]|按 ?E/g, '点按')
+          .replace(/\[ ?F ?\]|按 ?F/g, '点按')
+          .replace(/左键|单击/g, '点按')
+          .replace(/空格/g, '跳跃键')
+          .replace('鼠标已释放 —— 点击画面继续考试', '轻点画面继续操作'));
+      }
+      /* 桌面图标：原版双击打开，触屏没有双击 —— 单击即开 */
+      const dl = document.getElementById('desktopList');
+      if (dl && !dl.__touchFix){
+        dl.__touchFix = true;
+        dl.addEventListener('touchend', e => {
+          const row = e.target.closest('#desktopList > *');
+          if (!row) return;
+          e.preventDefault();
+          row.dispatchEvent(new MouseEvent('dblclick', { bubbles:true }));
+        }, { passive:false });
+      }
+    } catch(e){}
+  }
+  if (coarse || !fine) enableTouch();
+  /* 兜底：桌面误判时，第一次真实触摸立刻切到触屏模式 */
+  document.addEventListener('touchstart', function once(){
+    enableTouch();
+    document.removeEventListener('touchstart', once, true);
+  }, { capture:true, passive:true });
+
+  const joyZone = ui.querySelector('#joyZone'), joyKnob = ui.querySelector('#joyKnob');
+  let joyId = null, joyCx = 0, joyCy = 0, joyR = 56;
+  const setKey = (k, v) => { try { state.keys[k] = v; } catch(e){} };
+  const clearKeys = () => ['w','a','s','d','shift'].forEach(k => setKey(k, false));
+
+  function joyMove(t){
+    const dx = t.clientX - joyCx, dy = t.clientY - joyCy;
+    const d = Math.hypot(dx, dy), m = Math.min(d, joyR) / joyR;
+    const nx = d ? dx / d : 0, ny = d ? dy / d : 0;
+    joyKnob.style.transform = `translate(${nx * m * joyR}px,${ny * m * joyR}px)`;
+    const thr = .32;
+    setKey('w', ny < -thr); setKey('s', ny > thr);
+    setKey('a', nx < -thr); setKey('d', nx > thr);
+    setKey('shift', m > .92);
+  }
+  joyZone.addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (joyId !== null) return;
+    const t = e.changedTouches[0];
+    joyId = t.identifier;
+    const r = joyZone.getBoundingClientRect();
+    joyCx = r.left + r.width / 2; joyCy = r.top + r.height / 2;
+    joyMove(t);
+  }, { passive:false });
+  joyZone.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) if (t.identifier === joyId) joyMove(t);
+  }, { passive:false });
+  const joyEnd = e => {
+    for (const t of e.changedTouches) if (t.identifier === joyId){
+      joyId = null; joyKnob.style.transform = ''; clearKeys();
+    }
+  };
+  joyZone.addEventListener('touchend', joyEnd);
+  joyZone.addEventListener('touchcancel', joyEnd);
+
+  /* ---- 视角拖动 + 轻点交互（绑在画布上，面板打开时画布被盖住，不会误触） ---- */
+  function bindCanvas(){
+    if (typeof renderer === 'undefined' || !renderer || !renderer.domElement) return false;
+    const cv = renderer.domElement;
+    if (cv.__touchBound) return true;
+    cv.__touchBound = true;
+    const lookId = new Map();
+    const TAP_MS = 280, TAP_PX = 14, TOUCH_SENS = 0.0032;
+    let tapPending = 0;
+
+    /* 有弹窗时：手指位置 → 弹窗拾取坐标（原逻辑未锁定鼠标时用 dlgMouseNdc，
+       触屏上没人发 mousemove，它就永远停在屏幕中心 —— 对准也没用） */
+    function feedDlgNdc(x, y){
+      try {
+        if (!hasDialog()) return;
+        dlgMouseNdc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+      } catch(e){}
+    }
+
+    cv.addEventListener('touchstart', e => {
+      if (!ui.classList.contains('on')) return;
+      e.preventDefault();
+      for (const t of e.changedTouches){
+        lookId.set(t.identifier, { x:t.clientX, y:t.clientY, sx:t.clientX, sy:t.clientY, t0:performance.now(), moved:false });
+        feedDlgNdc(t.clientX, t.clientY);
+      }
+    }, { passive:false });
+
+    cv.addEventListener('touchmove', e => {
+      if (!ui.classList.contains('on')) return;
+      e.preventDefault();
+      for (const t of e.changedTouches){
+        const rec = lookId.get(t.identifier);
+        if (!rec) continue;
+        const dx = t.clientX - rec.x, dy = t.clientY - rec.y;
+        rec.x = t.clientX; rec.y = t.clientY;
+        if (Math.hypot(t.clientX - rec.sx, t.clientY - rec.sy) > TAP_PX) rec.moved = true;
+        /* 弹窗开着也能转视角 —— 按住不动时坐标不更新，停留进度照样能填 */
+        if (rec.moved && typeof yawTarget !== 'undefined' && state.view === 'world'){
+          yawTarget   -= dx * TOUCH_SENS;
+          pitchTarget -= dy * TOUCH_SENS;
+          pitchTarget = clamp(pitchTarget, -1.35, 1.35);
+        }
+      }
+    }, { passive:false });
+
+    const lookEnd = e => {
+      if (!ui.classList.contains('on')) return;
+      for (const t of e.changedTouches){
+        const rec = lookId.get(t.identifier);
+        lookId.delete(t.identifier);
+        if (!rec) continue;
+        const quick = performance.now() - rec.t0 < TAP_MS
+          && Math.hypot(t.clientX - rec.sx, t.clientY - rec.sy) < TAP_PX;
+        if (!quick || state.view !== 'world' || !state.started || state.ended) continue;
+        try {
+          if (state.view === 'bathroom'){
+            const step = BATHROOM_STEPS[bathroomStepIdx];
+            if (step && step.key === 'e') finishBathroom();
+          }
+          else if (hasDialog()){
+            /* 轻点：等两帧让 updateDialogs 用刚喂进去的坐标完成拾取 */
+            const hadBtn = !!dlgHoverBtn;
+            if (hadBtn){ activateDialogButton(); }
+            else {
+              clearTimeout(tapPending);
+              tapPending = setTimeout(() => {
+                try { if (dlgHoverBtn) activateDialogButton(); else dismissPlainDialog(); } catch(err){}
+              }, 60);
+            }
+          }
+          else if (state.view === 'world'){
+            /* 点按交互：把准星吸到手指落点（复用游戏内部 raycaster/camera），
+               等一帧让 updateInteract 刷新 actionE/actionSpace，再触发 */
+            try {
+              const nx2 = (t.clientX / innerWidth) * 2 - 1;
+              const ny2 = -(t.clientY / innerHeight) * 2 + 1;
+              raycaster.setFromCamera({ x: nx2, y: ny2 }, camera);
+              const d = raycaster.ray.direction;
+              const yaw = Math.atan2(-d.x, -d.z);
+              const pit = Math.atan2(d.y, Math.hypot(d.x, d.z));
+              yawTarget = yaw; pitchTarget = clamp(pit, -1.35, 1.35);
+              state.yaw = yaw; state.pitch = clamp(pit, -1.35, 1.35);
+            } catch(e2){}
+            setTimeout(() => {
+              try { doInteract(actionSpace ? 'space' : 'e'); } catch(e3){}
+            }, 90);
+          }
+        } catch(err){}
+      }
+    };
+    cv.addEventListener('touchend', lookEnd);
+    cv.addEventListener('touchcancel', lookEnd);
+    return true;
+  }
+
+  /* ---- 按钮簇 ---- */
+  ui.querySelector('#tbtns').addEventListener('touchstart', e => {
+    const el = e.target.closest('.tbtn');
+    if (!el) return;
+    e.preventDefault();
+    const act = el.dataset.act;
+    try {
+      if (act === 'interact'){
+        if (state.view === 'bathroom'){
+          const step = BATHROOM_STEPS[bathroomStepIdx];
+          if (step && step.key === 'e') finishBathroom();
+          else if (hasDialog() && dlgHoverBtn) activateDialogButton();
+        }
+        else if (hasDialog()){ if (dlgHoverBtn) activateDialogButton(); }
+        else doInteract(actionSpace ? 'space' : 'e');
+      }
+      else if (act === 'jump'){
+        if (state.view === 'bathroom'){
+          /* 洗手间步骤靠按住空格：短按补一拍，长按由按住间隔自然续上 */
+          setKey('space', true);
+          setTimeout(() => setKey('space', false), 140);
+        }
+        else tryJump();
+      }
+      else if (act === 'use') useSelectedItem();
+      else if (act === 'bag'){ state.view === 'bag' ? closeBag() : openBag(); }
+      else if (act === 'phone'){ if (!hasDialog()) togglePhone(); }
+      else if (act === 'hand') callTeacher();
+      else if (act === 'pause'){
+        state.view === 'pause' ? closePauseMenu() : openPauseMenu();
+      }
+    } catch(err){}
+  }, { passive:false });
+
+  /* ---- 显隐：只在 3D 视图下显示 ---- */
+  /* 手机/平板分类：短边 < 600 视为手机（隐藏小地图） */
+  function sizeClass(){
+    try { document.body.classList.toggle('touch-phone', Math.min(innerWidth, innerHeight) < 600); } catch(e){}
+  }
+  sizeClass();
+  addEventListener('resize', sizeClass);
+
+  setInterval(() => {
+    if (!patched) return;
+    bindCanvas();
+    let on = false;
+    try { on = ['world','corridor','bathroom'].includes(state.view)
+      && state.started && !state.ended; }
+    catch(e){}
+    ui.classList.toggle('on', on);
+    /* 兜底：只要进过战斗（杀过保安 / 场上有保安），血条+击杀 HUD 必须在 */
+    try {
+      if (state.started && !state.ended
+          && (state.guardKills > 0 || (state.guardsSpawned || 0) > 0)
+          && !state.hpVisible && typeof revealHp === 'function'){
+        revealHp();
+      }
+    } catch(e){}
+  }, 250);
+
+  /* ---- 小恐龙：上 60% 轻点 = 跳，下 40% 按住 = 蹲（直接调游戏内部函数，
+     dinoKey 会拒绝合成事件，所以不走它） ---- */
+  setTimeout(function tryBindDino(){
+    let n = 0;
+    const iv = setInterval(() => {
+      n++;
+      const dc = (typeof dinoCanvas !== 'undefined') && dinoCanvas;
+      if (dc && !dc.__touchBound){
+        dc.__touchBound = true;
+        dc.style.touchAction = 'none';
+        dc.addEventListener('touchstart', e => {
+          e.preventDefault();
+          try {
+            const r = dc.getBoundingClientRect();
+            const low = e.touches[0].clientY > r.top + r.height * 0.6;
+            if (low){ dinoDuckKey = true; if (!dinoOnGround) dinoVY = Math.min(dinoVY, -260); dinoDuck = dinoOnGround; }
+            else dinoJump();
+          } catch(err){}
+        }, { passive:false });
+        const dinoUp = () => { try { dinoDuckKey = false; dinoDuck = false; } catch(e){} };
+        dc.addEventListener('touchend', dinoUp);
+        dc.addEventListener('touchcancel', dinoUp);
+        clearInterval(iv);
+      }
+      else if (n > 40) clearInterval(iv);
+    }, 500);
+  }, 0);
+})();
+</script>
+
 </body>
 </html>
 <!-- 注：部分内容可能由AI生成 -->
